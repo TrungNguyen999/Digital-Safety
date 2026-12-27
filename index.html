@@ -558,6 +558,7 @@
         <li>⭐ <span data-i18n="t.m7">7 missions</span><em data-i18n="t.m7.s">Each teaches a safety rule</em></li>
       </ul>
       <button class="bigbtn" id="startBtn" data-i18n="t.start">▶ Let's go!</button>
+      <div><button class="pwlink" id="settingsBtn" data-i18n="pw.settings">⚙️ Grown-up settings</button></div>
       <div id="noGL" data-i18n="t.nogl" hidden style="margin-top:10px;font-weight:700;color:var(--red)">The 3D engine
         could not start on this device. Please try another browser.</div>
     </div>
@@ -1527,8 +1528,7 @@
             <div class="ph"><span data-i18n="m.blocks">Blocks</span><span data-i18n="m.dragtap">drag or tap</span></div>
             <div id="palette" class="scroll"></div>
             <div id="ws" class="scroll"></div>
-            <div class="acts"><button id="runBtn" data-i18n="m.run">▶ Run</button><button id="hintBtn"
-                data-i18n="m.hint">💡 Hint</button><button id="clearBtn" data-i18n="m.clear">↺ Clear</button></div>
+            <div class="acts"><button id="runBtn" data-i18n="m.run">▶ Run</button><button id="hintBtn">💡 Hint</button><button id="clearBtn" data-i18n="m.clear">↺ Clear</button></div>
             <div id="fb"></div>
           </section>
         </div>
@@ -1607,6 +1607,58 @@
     }
   </style>
   <div id="end" hidden></div>
+  <!-- ============ GROWN-UP PASSWORD ============ -->
+  <style>
+    .pwwrap { position: fixed; inset: 0; z-index: 75; background: rgba(58, 42, 77, .6); display: grid; place-items: center; padding: 12px; animation: fade .2s }
+    .pwbox { width: min(400px, 100%); padding: 16px 18px 14px; text-align: center; max-height: 96vh; overflow: auto; touch-action: pan-y }
+    .pwbox h2 { margin: 2px 0; font-size: 24px; line-height: 1.1 }
+    .pwbox h3 { margin: 10px 0 2px; font-size: 15px; text-align: left }
+    .pwbox p { margin: 4px 0 8px; font-size: 15px; font-weight: 500; line-height: 1.25 }
+    .pwbox .note { font-size: 12.5px; opacity: .75; margin: 10px 0 0 }
+    .pwic { font-size: 36px; line-height: 1 }
+    .pwbox input[type=password] { width: 100%; font: 700 18px var(--font); padding: 7px 12px; border: 3px solid var(--ink); border-radius: 12px; margin: 4px 0; user-select: text; -webkit-user-select: text; touch-action: manipulation; background: #fff; color: var(--ink) }
+    .pwbox input:disabled { opacity: .5 }
+    .pwchk { display: flex; gap: 8px; align-items: center; text-align: left; font-size: 14px; font-weight: 600; margin: 6px 0 }
+    .pwchk input { width: 20px; height: 20px; flex: none; accent-color: var(--red) }
+    .pwmsg { min-height: 22px; font-weight: 700; font-size: 14px; color: var(--red) }
+    .pwmsg.ok { color: #15803d }
+    .pwbtns { display: flex; gap: 10px; justify-content: center; margin-top: 6px }
+    .bigbtn.sm { font-size: 18px; padding: 5px 22px; box-shadow: 0 4px 0 var(--ink) }
+    .pwlink { margin-top: 10px; background: none; border: 0; font-weight: 700; font-size: 13px; text-decoration: underline; color: #6b4d8a }
+    .pwbox.shake { animation: shake .4s }
+  </style>
+  <div id="pwModal" class="pwwrap" hidden>
+    <div class="pwbox card" role="dialog" aria-modal="true">
+      <form id="pwAsk" autocomplete="off">
+        <div class="pwic">🔒</div>
+        <h2 data-i18n="pw.title">Grown-up password</h2>
+        <p data-i18n="pw.lead">Hints are locked. Ask a grown-up to type the password.</p>
+        <input id="pwIn" type="password" autocomplete="off" maxlength="40" aria-label="Password">
+        <label class="pwchk"><input type="checkbox" id="pwKeep"><span data-i18n="pw.keep">Keep hints unlocked for this mission</span></label>
+        <div class="pwmsg" id="pwMsg" role="alert"></div>
+        <div class="pwbtns"><button type="submit" class="bigbtn sm" data-i18n="pw.unlock">Unlock</button><button type="button" class="bigbtn sm alt" id="pwCancel" data-i18n="pw.cancel">Cancel</button></div>
+        <button type="button" class="pwlink" id="pwToSettings" data-i18n="pw.settings">⚙️ Grown-up settings</button>
+      </form>
+      <form id="pwSet" autocomplete="off" hidden>
+        <div class="pwic">⚙️</div>
+        <h2 data-i18n="pw.s.title">Grown-up settings</h2>
+        <div id="pwSetLogin">
+          <p data-i18n="pw.s.lead">Type the grown-up password to change settings.</p>
+          <input id="pwCur" type="password" autocomplete="off" maxlength="40" aria-label="Password">
+          <div class="pwbtns"><button type="submit" class="bigbtn sm" data-i18n="pw.unlock">Unlock</button><button type="button" class="bigbtn sm alt" id="pwCancel2" data-i18n="pw.cancel">Cancel</button></div>
+        </div>
+        <div id="pwSetBody" hidden>
+          <label class="pwchk"><input type="checkbox" id="pwReq"><span data-i18n="pw.s.req">Ask for the password before showing hints and solutions</span></label>
+          <h3 data-i18n="pw.s.change">Change password</h3>
+          <input id="pwNew" type="password" autocomplete="new-password" maxlength="40" aria-label="New password">
+          <input id="pwNew2" type="password" autocomplete="new-password" maxlength="40" aria-label="Repeat new password">
+          <div class="pwbtns"><button type="submit" class="bigbtn sm" data-i18n="pw.s.save">Save</button><button type="button" class="bigbtn sm alt" id="pwClose" data-i18n="pw.s.close">Close</button></div>
+          <p class="note" data-i18n="pw.s.note">This stops children from tapping Hint. It is a gentle guard for home or class, not high security.</p>
+        </div>
+        <div class="pwmsg" id="pwSetMsg" role="alert"></div>
+      </form>
+    </div>
+  </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     /* ===== LANG: English / Tiếng Việt ===== */
@@ -1649,19 +1701,27 @@
           'req.and': 'Everything is sorted! This mission wants you to try the <b>AND</b> block.',
           'req.or': 'Everything is sorted! This mission wants you to try the <b>OR</b> block.',
           'md.title': 'Mission {n} complete!', 'md.all': 'All 7 missions complete!', 'md.tip': '🛡️ Digital safety tip', 'md.code': 'Your code in words', 'md.next': 'Next mission ▶', 'md.finish': 'Finish 🎉',
-          'd.intro': ['Xin chào! 👋 Happy almost-Tết!', 'Tết is coming, and I want my computer to be neat and SAFE for the new year.', 'But it is a mess! Strange downloads, secret notes, messages from people I do not know… 😱', 'Could you help me clean it? You will write little if / else programs with blocks to sort every file.'],
+          'd.intro': ['Hello! 👋 Happy almost-Tết!', 'Tết is coming, and I want my computer to be neat and SAFE for the new year.', 'But it is a mess! Strange downloads, secret notes, messages from people I do not know… 😱', 'Could you help me clean it? You will write little if / else programs with blocks to sort every file.'],
           'd.intro.ch': ['✅ Sure, I\'ll help!', '⏰ Maybe later'],
-          'd.accept': ['Yay! Cảm ơn bạn! 🎉', 'My computer is on the desk by the back wall, on the right. Walk up to it and the screen will zoom in.', 'There are 7 missions. Good luck!'],
+          'd.accept': ['Yay! Thank you so much! 🎉', 'My computer is on the desk by the back wall, on the right. Walk up to it and the screen will zoom in.', 'There are 7 missions. Good luck!'],
           'd.later': ['No worries! Come back when you are ready. 😊'],
-          'd.remind.n': 'You have finished {n} of 7 missions. Keep going! 💪', 'd.remind.go': 'The computer is on the desk by the back wall, on the right. 💻',
+          'd.remind.n': 'You have finished {n} of 7 missions. Keep going! 💪', 'd.remind.go': 'If you forget, the computer is on the desk by the back wall, on the right. 💻',
           'd.remind.2': 'Remember: IF checks a clue, and ELSE handles everything left over!',
           'd.report': ['You are back! Did you finish?'], 'd.report.ch': ['📋 Yes! All 7 jobs are done!'],
-          'd.celebrate': ['WOW! 😍 Every file is exactly where it belongs!', 'My computer is clean and safe for Tết.', 'You used if / else like a real programmer, and you learned how to stay safe online.', 'Here is a lì xì for you! 🧧'],
+          'd.celebrate': ['WOW! 😍 Every file is exactly where it belongs!', 'My computer is clean and safe for Tết.', 'You used if / else like a real programmer, and you learned how to stay safe online.', 'Here is a red envelope for you! 🧧'],
           'd.after': ['Chúc mừng năm mới! 🎊 Thank you again, my friend!', 'Remember: keep secrets secret, do not trust strangers, and ask a grown-up when you are not sure.'],
-          'toast.ask': 'That is Bin\'s computer! Ask Bin first. 💬', 'toast.clean': 'All clean already! Go tell Bin. 🎉', 'toast.clean2': 'Bin\'s computer is all clean now. ✨', 'toast.done': 'All files sorted! 🎉 Go tell Bin.',
+          'toast.ask': 'That is Bin\'s computer! Ask Bin first. 💬', 'toast.clean': 'All clean already! Go tell Bin. 🎉', 'toast.clean2': 'Bin\'s computer is all clean now. ✨', 'toast.done': 'All files sorted! Well done 🎉 Now go tell Bin about it.',
           'end.h': 'Mission complete!', 'end.sub': 'You are a Digital Safety Hero 🛡️', 'end.wish0': 'Tap the lì xì for your Tết wish!', 'end.rules': 'Your 7 safety rules:', 'end.keep': '🏠 Keep exploring', 'end.again': '🔁 Play again',
           'end.wishes': ['May the new year bring you good health and happy learning! 🌸', 'Stay curious, stay kind, and stay safe online! 💻', 'Wishing you luck, laughter and lots of lì xì! 🧧'],
-          'scr.messy': 'So messy… 😵', 'scr.clean': '✨ All clean! ✨'
+          'scr.messy': 'So messy… 😵', 'scr.clean': '✨ All clean! ✨',
+          'pw.title': 'Grown-up password', 'pw.lead': 'Hints are locked. Ask a grown-up to type the password.', 'pw.ph': 'Password',
+          'pw.unlock': 'Unlock', 'pw.cancel': 'Cancel', 'pw.keep': 'Keep hints unlocked for this mission',
+          'pw.wrong': 'That is not the password. Try again.', 'pw.wait': 'Too many tries. Please wait {s} seconds.', 'pw.settings': '⚙️ Grown-up settings',
+          'pw.s.title': 'Grown-up settings', 'pw.s.lead': 'Type the grown-up password to change settings.',
+          'pw.s.req': 'Ask for the password before showing hints and solutions', 'pw.s.change': 'Change password',
+          'pw.s.new': 'New password (at least 4 characters)', 'pw.s.new2': 'Repeat new password', 'pw.s.save': 'Save', 'pw.s.close': 'Close',
+          'pw.s.saved': 'Saved ✔', 'pw.s.short': 'The password needs at least 4 characters.', 'pw.s.nomatch': 'The two passwords do not match.',
+          'pw.s.note': 'This stops children from tapping Hint. It is a gentle guard for home or class, not high security.'
         },
         vi: {
           't.lang': 'Ngôn ngữ', 't.badge': 'Thử thách An toàn số',
@@ -1672,7 +1732,7 @@
           't.code': 'Lập trình bằng khối lệnh', 't.code.s': 'Kéo (hoặc chạm) các khối', 't.m7': '7 nhiệm vụ', 't.m7.s': 'Mỗi nhiệm vụ dạy một quy tắc an toàn',
           't.start': '▶ Bắt đầu nào!', 't.start.no3d': '▶ Chơi các nhiệm vụ lập trình', 't.nogl': 'Thiết bị này không chạy được đồ họa 3D. Hãy thử trình duyệt khác nhé.',
           'hud.obj': 'Mục tiêu', 'hud.help': 'WASD / phím mũi tên để di chuyển · E hoặc Space để nói chuyện & dùng', 'hud.pips': 'Nhiệm vụ',
-          'act.talk': 'Nói chuyện', 'act.use': 'Dùng máy',
+          'act.talk': 'Nói chuyện', 'act.use': 'Dùng máy tính',
           'obj.talk': 'Nói chuyện với Bin', 'obj.computer': 'Dọn máy tính của Bin · nhiệm vụ {n}/7', 'obj.report': 'Báo cho Bin là đã xong!', 'obj.complete': 'Thoải mái khám phá và đón Tết!',
           'm.leave': 'Rời máy tính', 'm.files': 'Tệp lộn xộn', 'm.blocks': 'Khối lệnh', 'm.dragtap': 'kéo hoặc chạm', 'm.run': '▶ Chạy', 'm.hint': '💡 Gợi ý', 'm.clear': '↺ Xóa hết',
           'm.sorted': 'đã xếp {n} / {m}', 'm.mission': 'Nhiệm vụ {n} · {title}', 'm.tag': 'Nhiệm vụ {n}/{m}', 'm.hat': '🚩 Với mỗi tệp…',
@@ -1700,19 +1760,27 @@
           'req.and': 'Tất cả đã xếp đúng! Nhiệm vụ này muốn bạn thử khối <b>VÀ</b>.',
           'req.or': 'Tất cả đã xếp đúng! Nhiệm vụ này muốn bạn thử khối <b>HOẶC</b>.',
           'md.title': 'Hoàn thành nhiệm vụ {n}!', 'md.all': 'Hoàn thành cả 7 nhiệm vụ!', 'md.tip': '🛡️ Mẹo an toàn số', 'md.code': 'Chương trình của bạn viết bằng lời', 'md.next': 'Nhiệm vụ tiếp theo ▶', 'md.finish': 'Hoàn thành 🎉',
-          'd.intro': ['Xin chào! 👋 Sắp Tết rồi nhỉ!', 'Tết sắp đến, mình muốn máy tính thật gọn gàng và AN TOÀN để đón năm mới.', 'Nhưng nó lộn xộn quá! Toàn tệp tải về lạ, ghi chú bí mật, tin nhắn từ người mình không quen… 😱', 'Bạn giúp mình dọn dẹp nhé? Bạn sẽ viết những chương trình nếu / ngược lại bằng các khối lệnh để phân loại từng tệp.'],
-          'd.intro.ch': ['✅ Được, mình giúp!', '⏰ Để lúc khác'],
-          'd.accept': ['Hoan hô! Cảm ơn bạn nhiều! 🎉', 'Máy tính của mình ở trên bàn sát bức tường phía sau, bên phải. Cứ đi đến đó là màn hình sẽ phóng to.', 'Có tất cả 7 nhiệm vụ. Chúc bạn may mắn!'],
+          'd.intro': ['Xin chào! 👋 Sắp đến Tết rồi nhỉ!', 'Tết sắp đến, mình muốn máy tính thật gọn gàng và AN TOÀN để đón năm mới.', 'Nhưng nó lộn xộn quá! Toàn tệp tải về lạ, ghi chú bí mật, tin nhắn từ người mình không quen… 😱', 'Bạn giúp mình dọn dẹp nhé? Bạn sẽ viết những chương trình nếu / ngược lại bằng các khối lệnh để phân loại từng tệp.'],
+          'd.intro.ch': ['✅ Được, mình giúp cậu!', '⏰ Để lúc khác nhé'],
+          'd.accept': ['Hoan hô! Cảm ơn bạn nhiều! 🎉', 'Máy tính của mình ở trên bàn sát bức tường phía sau, bên phải.', 'Có tất cả 7 nhiệm vụ. Chúc bạn may mắn!'],
           'd.later': ['Không sao! Khi nào sẵn sàng thì quay lại nhé. 😊'],
           'd.remind.n': 'Bạn đã xong {n} trên 7 nhiệm vụ. Cố lên nào! 💪', 'd.remind.go': 'Máy tính ở trên bàn sát tường phía sau, bên phải. 💻',
           'd.remind.2': 'Nhớ nhé: NẾU kiểm tra một dấu hiệu, còn NGƯỢC LẠI lo phần còn lại!',
           'd.report': ['Bạn quay lại rồi! Xong hết chưa?'], 'd.report.ch': ['📋 Xong rồi! Cả 7 việc đều hoàn thành!'],
           'd.celebrate': ['WOW! 😍 Mọi tệp đều nằm đúng chỗ rồi!', 'Máy tính của mình đã sạch sẽ và an toàn để đón Tết.', 'Bạn đã dùng nếu / ngược lại như một lập trình viên thực thụ, và còn học được cách giữ an toàn trên mạng.', 'Đây là bao lì xì tặng bạn! 🧧'],
           'd.after': ['Chúc mừng năm mới! 🎊 Cảm ơn bạn nhiều nhé!', 'Hãy nhớ: giữ bí mật cho kín, đừng tin người lạ, và hỏi người lớn khi bạn không chắc chắn.'],
-          'toast.ask': 'Đó là máy tính của Bin! Hãy hỏi Bin trước nhé. 💬', 'toast.clean': 'Đã sạch rồi! Hãy báo cho Bin nhé. 🎉', 'toast.clean2': 'Máy tính của Bin đã sạch bong rồi. ✨', 'toast.done': 'Đã xếp xong mọi tệp! 🎉 Hãy báo cho Bin nhé.',
+          'toast.ask': 'Đó là máy tính của Bin! Hãy hỏi Bin trước nhé. 💬', 'toast.clean': 'Đã sạch rồi! Hãy báo cho Bin nhé. 🎉', 'toast.clean2': 'Máy tính của Bin đã sạch bong rồi. ✨', 'toast.done': 'Đã xếp xong mọi tệp! Thật là đỉnh nóc kịch trần 🎉 Hãy báo cho Bin nhé.',
           'end.h': 'Hoàn thành nhiệm vụ!', 'end.sub': 'Bạn là Anh hùng An toàn số 🛡️', 'end.wish0': 'Chạm vào bao lì xì để nhận lời chúc Tết!', 'end.rules': '7 quy tắc an toàn của bạn:', 'end.keep': '🏠 Tiếp tục khám phá', 'end.again': '🔁 Chơi lại',
           'end.wishes': ['Chúc bạn năm mới sức khỏe dồi dào và học tập vui vẻ! 🌸', 'Hãy luôn tò mò, tử tế và an toàn trên mạng nhé! 💻', 'Chúc bạn may mắn, tiếng cười và thật nhiều lì xì! 🧧'],
-          'scr.messy': 'Lộn xộn quá… 😵', 'scr.clean': '✨ Sạch bong! ✨',
+          'scr.messy': 'Lộn xộn quá… 😵', 'scr.clean': '✨ Sạch bong! ✨', 
+          'pw.title': 'Mật khẩu của người lớn', 'pw.lead': 'Gợi ý đang bị khóa. Hãy nhờ người lớn nhập mật khẩu.', 'pw.ph': 'Mật khẩu',
+          'pw.unlock': 'Mở khóa', 'pw.cancel': 'Hủy', 'pw.keep': 'Giữ gợi ý mở trong nhiệm vụ này',
+          'pw.wrong': 'Sai mật khẩu rồi. Thử lại nhé.', 'pw.wait': 'Thử sai quá nhiều lần. Vui lòng đợi {s} giây.', 'pw.settings': '⚙️ Cài đặt cho người lớn',
+          'pw.s.title': 'Cài đặt cho người lớn', 'pw.s.lead': 'Nhập mật khẩu của người lớn để thay đổi cài đặt.',
+          'pw.s.req': 'Yêu cầu mật khẩu trước khi hiện gợi ý và lời giải', 'pw.s.change': 'Đổi mật khẩu',
+          'pw.s.new': 'Mật khẩu mới (ít nhất 4 ký tự)', 'pw.s.new2': 'Nhập lại mật khẩu mới', 'pw.s.save': 'Lưu', 'pw.s.close': 'Đóng',
+          'pw.s.saved': 'Đã lưu ✔', 'pw.s.short': 'Mật khẩu cần ít nhất 4 ký tự.', 'pw.s.nomatch': 'Hai mật khẩu không giống nhau.',
+          'pw.s.note': 'Cài đặt này chỉ giúp ngăn trẻ bấm Gợi ý. Đây là lớp bảo vệ nhẹ ở nhà hoặc lớp học, không phải bảo mật cao.',
           /* folders */
           'f.memories': 'Kỷ niệm Tết', 'f.homework': 'Bài tập', 'f.quarantine': 'Khu cách ly', 'f.safe': 'Tệp an toàn', 'f.trash': 'Thùng rác', 'f.family': 'Gia đình', 'f.friends': 'Bạn bè', 'f.vault': 'Két riêng tư', 'f.share': 'Thư mục chia sẻ', 'f.later': 'Giữ lại xem sau',
           /* conditions */
@@ -1882,7 +1950,7 @@
           solution: [IF(AND(C('type:program'), C('from:stranger')), [ACT('quarantine')], [ACT('later')])]
         },
         {
-          title: 'Tết Clean-Up Master',
+          title: 'Clean-Up Master',
           rule: 'Final checklist from Bin:<br>1) 🔑 Private → 🔒 Vault.<br>2) 🕹️ Program <b>OR</b> 🎮 Game → 🛡️ Quarantine.<br>3) From 👤 a Stranger → 🗑️ Trash.<br>4) Everything <b>else</b> → 📁 Safe Files.',
           folders: ['vault', 'quarantine', 'trash', 'safe'], conds: ['private', 'type:program', 'type:game', 'from:stranger', 'from:friend'], ops: ['and', 'or'],
           files: [F('Bank-Password-Note.txt', 'document', 'family', 1, 'vault'), F('Free-Robux-Hack.exe', 'program', 'stranger', 0, 'quarantine'), F('Tet-Puzzle-Game.apk', 'game', 'friend', 0, 'quarantine'), F('You-Won-A-Prize.png', 'photo', 'stranger', 0, 'trash'), F('Family-Photo-Tet.jpg', 'photo', 'family', 0, 'safe'), F('Math-Homework.docx', 'document', 'friend', 0, 'safe'), F('Home-Address-List.xlsx', 'document', 'family', 1, 'vault'), F('Lixi-Thank-You-Card.png', 'photo', 'friend', 0, 'safe')],
@@ -1893,7 +1961,7 @@
           solution: [IF(C('private'), [ACT('vault')], [IF(OR(C('type:program'), C('type:game')), [ACT('quarantine')], [IF(C('from:stranger'), [ACT('trash')], [ACT('safe')])])])]
         }
       ];
-
+      /*Evaluate the conditions*/ 
       function evalCond(c, f) {
         if (!c) return false;
         if (c.t === 'and') return evalCond(c.a, f) && evalCond(c.b, f);
@@ -2367,6 +2435,130 @@
     })();
   </script>
   <script>
+    /* ===== GUARD: grown-up password for Hint and "show me a solution" =====
+       A gentle guard for home or class (client-side only, not high security).
+       Factory password: change DEFAULT_PASSWORD below. Adults can set their own in "Grown-up settings"
+       (title screen); the custom password is stored hashed in this browser only. */
+    const Guard = (function () {
+      const T = Lang.t, $ = id => document.getElementById(id);
+      const DEFAULT_PASSWORD = 'logiscool2027';
+      const KEY_PW = 'bin-hint-pw', KEY_ON = 'bin-hint-lock', KEY_BAN = 'bin-hint-ban';
+      const MAX_FAILS = 3, BAN_MS = 30000;
+      const mem = {};
+      const store = {
+        get(k) { try { const v = localStorage.getItem(k); return v === null ? (mem[k] === undefined ? null : mem[k]) : v; } catch (e) { return mem[k] === undefined ? null : mem[k]; } },
+        set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { } }
+      };
+      async function hash(s) {
+        const data = 'bin-tet|' + s;
+        try {
+          if (window.crypto && crypto.subtle) {
+            const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
+            return 's:' + Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) { }
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < data.length; i++) { const c = data.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return 'c:' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+      }
+      async function check(pw) {
+        pw = (pw || '').trim();
+        const st = store.get(KEY_PW);
+        return st ? (await hash(pw)) === st : pw === DEFAULT_PASSWORD;
+      }
+      const locked = () => store.get(KEY_ON) !== '0';
+      let unlockedFor = null, pending = null, fails = 0, stage = 'ask', settingsOk = false, msg = null, tick = null;
+      const subs = [];
+      const needsPw = key => locked() && unlockedFor !== key;
+      const notify = () => subs.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+      const banLeft = () => Math.max(0, Math.ceil((((+store.get(KEY_BAN)) || 0) - Date.now()) / 1000));
+
+      const wrap = $('pwModal'), box = wrap.querySelector('.pwbox');
+      const askF = $('pwAsk'), setF = $('pwSet'), msgEl = $('pwMsg'), setMsgEl = $('pwSetMsg');
+      function setMsg(key, vars, cls) { msg = key ? { key, vars, cls } : null; renderMsg(); }
+      function renderMsg() {
+        [msgEl, setMsgEl].forEach(m => { m.textContent = msg ? T(msg.key, msg.vars) : ''; m.className = 'pwmsg' + (msg && msg.cls ? ' ' + msg.cls : ''); });
+      }
+      function applyPh() {
+        $('pwIn').placeholder = T('pw.ph'); $('pwCur').placeholder = T('pw.ph');
+        $('pwNew').placeholder = T('pw.s.new'); $('pwNew2').placeholder = T('pw.s.new2');
+      }
+      function startBanTimer() {
+        clearInterval(tick);
+        const upd = () => {
+          const s = banLeft();
+          if (s > 0) { setMsg('pw.wait', { s }); }
+          else { clearInterval(tick); tick = null; if (msg && msg.key === 'pw.wait') setMsg(null); }
+          [$('pwIn'), $('pwCur')].forEach(i => i.disabled = s > 0);
+        };
+        upd(); if (banLeft() > 0) tick = setInterval(upd, 500);
+      }
+      function view(v) {
+        stage = v; askF.hidden = v !== 'ask'; setF.hidden = v === 'ask';
+        $('pwSetLogin').hidden = v !== 'login'; $('pwSetBody').hidden = v !== 'body';
+        $('pwIn').value = ''; $('pwCur').value = ''; $('pwNew').value = ''; $('pwNew2').value = '';
+        setMsg(null); applyPh(); startBanTimer();
+        setTimeout(() => { const f = v === 'ask' ? $('pwIn') : v === 'login' ? $('pwCur') : $('pwNew'); if (f && !f.disabled) f.focus(); }, 60);
+      }
+      function open(v) { wrap.hidden = false; view(v); }
+      function close() { wrap.hidden = true; clearInterval(tick); tick = null; settingsOk = false; }
+      function cancel() {
+        const p = pending; pending = null; close(); if (p) p.res(false);
+      }
+      function wrong() {
+        fails++; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+        if (fails >= MAX_FAILS) { fails = 0; store.set(KEY_BAN, String(Date.now() + BAN_MS)); startBanTimer(); }
+        else setMsg('pw.wrong');
+      }
+      /* ask for the password; resolves true when hints may be shown */
+      function ask(key) {
+        if (!needsPw(key)) return Promise.resolve(true);
+        if (pending) return Promise.resolve(false);
+        return new Promise(res => { pending = { res, key }; $('pwKeep').checked = false; open('ask'); });
+      }
+      askF.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (banLeft() > 0 || !pending) return;
+        if (await check($('pwIn').value)) {
+          fails = 0; const p = pending; pending = null;
+          if ($('pwKeep').checked) unlockedFor = p.key;
+          close(); notify(); p.res(true);
+        } else { $('pwIn').value = ''; wrong(); }
+      });
+      setF.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (stage === 'login') {
+          if (banLeft() > 0) return;
+          if (await check($('pwCur').value)) {
+            fails = 0; settingsOk = true; $('pwReq').checked = locked(); view('body');
+          } else { $('pwCur').value = ''; wrong(); }
+        } else if (stage === 'body' && settingsOk) saveSettings();
+      });
+      async function saveSettings() {
+        const n1 = $('pwNew').value.trim(), n2 = $('pwNew2').value.trim();
+        if (n1 || n2) {
+          if (n1.length < 4) { setMsg('pw.s.short'); return; }
+          if (n1 !== n2) { setMsg('pw.s.nomatch'); return; }
+          store.set(KEY_PW, await hash(n1));
+        }
+        store.set(KEY_ON, $('pwReq').checked ? '1' : '0');
+        $('pwNew').value = ''; $('pwNew2').value = ''; unlockedFor = null;
+        setMsg('pw.s.saved', null, 'ok'); notify();
+      }
+      function openSettings() { if (pending) { const p = pending; pending = null; p.res(false); } open('login'); }
+      $('pwCancel').onclick = cancel; $('pwClose').onclick = cancel; $('pwCancel2').onclick = cancel;
+      $('pwToSettings').onclick = openSettings;
+      const sb = $('settingsBtn'); if (sb) sb.onclick = openSettings;
+      wrap.addEventListener('pointerdown', e => { if (e.target === wrap) cancel(); });
+      wrap.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
+      Lang.on(() => { applyPh(); renderMsg(); if (!wrap.hidden) startBanTimer(); });
+      applyPh();
+      return { ask, needsPw, locked, openSettings, onChange: f => subs.push(f) };
+    })();
+  </script>
+  <script>
     /* ===== CODER: the monitor screen with block programming ===== */
     const Coder = (function () {
       const L = Logic, T = Lang.t, $ = id => document.getElementById(id);
@@ -2540,7 +2732,7 @@
       function drawFb() {
         if (!fbState) return;
         el.fb.className = fbState.kind || ''; el.fb.innerHTML = '<span class="av">🧒</span><div>' + fbState.fn() + '</div>';
-        if (fbState.withShow) { const b = mk('button', null, T('fb.show')); b.onclick = showSolution; el.fb.lastChild.append(b); }
+        if (fbState.withShow) { const b = mk('button', null, T('fb.show')); b.onclick = () => { const k = li; Guard.ask(k).then(ok => { if (ok && li === k) showSolution(); }); }; el.fb.lastChild.append(b); }
       }
 
       /* ---------- run ---------- */
@@ -2609,21 +2801,25 @@
       function loadLevel() {
         prog = []; attempts = 0; sorted = []; running = false; setLocked(false);
         renderPips(); renderLeft(); renderPalette(); renderProgram();
-        say(() => T(li === 0 ? 'fb.intro' : 'fb.new'), '');
+        say(() => T(li === 0 ? 'fb.intro' : 'fb.new'), ''); renderHintBtn();
       }
       /* re-draw everything in the current language (keeps the player's program) */
       function refresh() {
         if (!el.files.children.length) return;
         if (running) { pending = true; return; }
-        renderPips(); renderLeft(); renderPalette(); renderProgram(); drawFb();
+        renderPips(); renderLeft(); renderPalette(); renderProgram(); drawFb(); renderHintBtn();
         if (modalOpen) renderModal();
       }
+      /* the Hint button shows a lock while a password is needed */
+      function renderHintBtn() { el.hint.textContent = T('m.hint') + (Guard.needsPw(li) ? ' 🔒' : ''); }
+      Guard.onChange(() => { renderHintBtn(); drawFb(); });
+      renderHintBtn();
       Lang.on(refresh);
 
       /* ---------- wire up ---------- */
       el.run.onclick = run;
       el.clear.onclick = () => { if (running) return; prog = []; renderProgram(); resetFiles(); C.sfx('click'); say(() => T('fb.cleared'), ''); };
-      el.hint.onclick = () => { if (running) return; C.sfx('click'); const idx = li; say(() => '💡 ' + L.lt(idx, 'hint'), 'warn', attempts >= 2); };
+      el.hint.onclick = () => { if (running) return; C.sfx('click'); const idx = li; Guard.ask(idx).then(ok => { if (ok && li === idx) say(() => '💡 ' + L.lt(idx, 'hint'), 'warn', attempts >= 2); }); };
       el.exit.onclick = () => { if (!running) { C.sfx('click'); C.onExit(); } };
 
       C.open = function () { el.mon.classList.add('on'); if (!el.files.children.length) loadLevel(); else { renderPips(); } };
@@ -2817,6 +3013,7 @@
         else if (S.near === 'pc') { if (S.quest === 'computer') enterPC(); else toast(S.quest === 'talk' ? T('toast.ask') : T('toast.clean')); }
       }
       window.addEventListener('keydown', e => {
+        if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
         if (e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && (S.phase === 'explore' || S.phase === 'dialogue')) e.preventDefault();
         if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { if (S.phase === 'explore' || S.phase === 'dialogue') primary(); return; }
