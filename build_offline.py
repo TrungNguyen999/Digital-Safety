@@ -33,7 +33,7 @@ def build():
     html = re.sub(r'<script src="([^"]+)"></script>', script, html)
     # Keep the two-hour soundtrack available beside the game. Embed the short
     # fallback so the classroom file also plays music when shared on its own.
-    fallback = "audio/MP3/background_music.mp3"
+    fallback = "audio/background_music.mp3"
     html = html.replace(fallback, embed(fallback, "audio/mpeg"))
     # Include the license texts in the single-file distribution, too.
     licenses = "\n".join(read(path) for path in [

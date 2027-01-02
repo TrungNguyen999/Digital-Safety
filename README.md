@@ -4,7 +4,7 @@ Open [Bin-Tet-Clean-Up.html](Bin-Tet-Clean-Up.html) for the self-contained class
 
 [Printable player guide and answer key](Game-Manual.pdf) · [Editable manual](manual.html)
 
-Music starts on the title screen, or on the first click, tap or keypress if the browser blocks autoplay. The speaker button controls both music and effects. Both versions use `audio/MP3/background_music.mp3` when available. The classroom HTML also includes the short Tết Blossoms loop so it can play on its own.
+Music starts on the title screen, or on the first click, tap or keypress if the browser blocks autoplay. The speaker button controls both music and effects. Both versions use `audio/background_music.mp3` when available. The classroom HTML also includes the short Tết Blossoms loop so it can play on its own.
 
 ## Classroom flow
 
