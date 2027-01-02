@@ -31,6 +31,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Check that the soundtrack was downloaded
+        run: |
+          track=audio/background_music.mp3
+          if [ ! -f "$track" ] || [ "$(wc -c < "$track")" -lt 1024 ]; then
+            echo "::error::The soundtrack is missing or still a Git LFS pointer."
+            exit 1
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

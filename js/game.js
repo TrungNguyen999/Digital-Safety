@@ -13,6 +13,7 @@
 
   /* ---------- audio (instrumental loop and synthesized effects) ---------- */
   let muted = false;
+  let awaitingGesture = false;
   const Snd = (function() {
     let ac = null;
     const music = $('music');
@@ -29,16 +30,22 @@
         return;
       }
       if (!music.paused) return;
+      if (music.error) music.load();
       music.play().catch(error => {
         if (error.name === 'NotAllowedError') {
+          awaitingGesture = true;
+          soundLabels();
           document.addEventListener('click', retryMusic, true);
           document.addEventListener('keydown', retryMusic, true);
         } else if (error.name !== 'AbortError') {
           console.warn('Background music could not start', error);
+          toast(T('musicUnavailable'));
         }
       });
     }
-    music.addEventListener('playing', () => {
+    music.addEventListener('play', () => {
+      awaitingGesture = false;
+      soundLabels();
       document.removeEventListener('click', retryMusic, true);
       document.removeEventListener('keydown', retryMusic, true);
     });
@@ -118,7 +125,8 @@
         syncMusic();
       },
       toggle() {
-        muted = !muted;
+        // If autoplay was blocked, the first speaker press should enable sound.
+        muted = !awaitingGesture && !muted;
         syncMusic();
       }
     };
@@ -176,10 +184,11 @@
   }
 
   function soundLabels() {
+    const enabled = !muted && !awaitingGesture;
     document.querySelectorAll('[data-sound]').forEach(button => {
-      button.textContent = muted ? '🔇' : '🔊';
+      button.textContent = enabled ? '🔊' : '🔇';
       button.setAttribute('aria-label', T('sound'));
-      button.setAttribute('aria-pressed', String(!muted));
+      button.setAttribute('aria-pressed', String(enabled));
     });
   }
   document.addEventListener('click', event => {

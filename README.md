@@ -1,10 +1,12 @@
 ﻿# Bin’s Tết Clean-Up · Tết Lab 2027
 
-Open [Bin-Tet-Clean-Up.html](Bin-Tet-Clean-Up.html) for the self-contained classroom edition. It includes the 3D engine, font, music and five activities. No server, installation or internet connection is required. If WebGL is unavailable, the start button goes straight to BinOS.
+Open [index.html](index.html) to play. For a self-contained classroom edition, run `python build_offline.py` and open `Bin-Tet-Clean-Up.html`. It includes the 3D engine, font, music and five activities. No server, installation or internet connection is required to play. If WebGL is unavailable, the start button goes straight to BinOS.
 
 [Printable player guide and answer key](Game-Manual.pdf) · [Editable manual](manual.html)
 
-Music starts on the title screen, or on the first click, tap or keypress if the browser blocks autoplay. The speaker button controls both music and effects. Both versions use `audio/background_music.mp3` when available. The classroom HTML also includes the short Tết Blossoms loop so it can play on its own.
+Music starts on the title screen, or on the first click, tap or keypress if the browser blocks autoplay. The speaker button controls both music and effects. The classroom HTML embeds the full soundtrack.
+
+The soundtrack uses Git LFS. After cloning, run `git lfs pull` if `audio/background_music.mp3` is a small text file. The full MP3 is about 126 MB. The Pages workflow downloads it before publishing.
 
 ## Classroom flow
 
@@ -32,5 +34,5 @@ The editable [index.html](index.html) uses classic scripts and relative paths so
 | `js/world.js` | 3D room, characters, tools and earned decorations |
 | `js/game.js` | Room controls, music, dialogue and ending |
 | `js/fireworks.js` | Canvas fireworks and reduced-motion support |
-| `audio/` | MP3 soundtracks for playback and the original WAV files. |
+| `audio/` | Background music in MP3 format, stored with Git LFS. |
 | `vendor/` | Local Three.js r128 and Baloo 2 variable font with license notices |

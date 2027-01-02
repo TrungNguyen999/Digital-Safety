@@ -11,7 +11,10 @@ def read(path):
 
 
 def embed(path, mime):
-    data = base64.b64encode((ROOT / path).read_bytes()).decode("ascii")
+    content = (ROOT / path).read_bytes()
+    if content.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        raise ValueError(f"{path} is a Git LFS pointer. Run 'git lfs pull' before building.")
+    data = base64.b64encode(content).decode("ascii")
     return f"data:{mime};base64,{data}"
 
 
@@ -31,10 +34,9 @@ def build():
     html = read("index.html")
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', style, html)
     html = re.sub(r'<script src="([^"]+)"></script>', script, html)
-    # Keep the two-hour soundtrack available beside the game. Embed the short
-    # fallback so the classroom file also plays music when shared on its own.
-    fallback = "audio/background_music.mp3"
-    html = html.replace(fallback, embed(fallback, "audio/mpeg"))
+    # Use the same soundtrack as the web version, even when the HTML is moved.
+    html = re.sub(r'(<audio id="music" src=")([^"]+)"',
+                  lambda m: m[1] + embed(m[2], "audio/mpeg") + '"', html)
     # Include the license texts in the single-file distribution, too.
     licenses = "\n".join(read(path) for path in [
         "LICENSE", "vendor/THREE-LICENSE.txt", "vendor/BALOO-LICENSE.txt"

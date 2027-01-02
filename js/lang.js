@@ -3,6 +3,7 @@ const Lang = (function() {
   const STR = {
     "en": {
       "sound": "Sound",
+      "musicUnavailable": "The background music couldn't load. Check your connection or the game's audio folder.",
       "m.code": "Build code",
       "m.task": "Mission & files",
       "m.choose": "Choose a block",
@@ -225,6 +226,7 @@ const Lang = (function() {
     },
     "vi": {
       "sound": "Âm thanh",
+      "musicUnavailable": "Không tải được nhạc nền. Hãy kiểm tra kết nối mạng hoặc thư mục audio của trò chơi.",
       "m.code": "Lập trình",
       "m.task": "Yêu cầu và tệp",
       "m.choose": "Chọn khối lệnh",
