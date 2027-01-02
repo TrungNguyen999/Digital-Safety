@@ -1,0 +1,123 @@
+/* Guard */
+.pwwrap {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(58, 42, 77, .6);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  animation: fade .2s
+}
+
+.pwbox {
+  width: min(400px, 100%);
+  padding: 16px 18px 14px;
+  text-align: center;
+  max-height: 96vh;
+  overflow: auto;
+  touch-action: pan-y
+}
+
+.pwbox h2 {
+  margin: 2px 0;
+  font-size: 24px;
+  line-height: 1.1
+}
+
+.pwbox h3 {
+  margin: 10px 0 2px;
+  font-size: 15px;
+  text-align: left
+}
+
+.pwbox p {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25
+}
+
+.pwbox .note {
+  font-size: 12.5px;
+  opacity: .75;
+  margin: 10px 0 0
+}
+
+.pwic {
+  font-size: 36px;
+  line-height: 1
+}
+
+.pwbox input[type=password] {
+  width: 100%;
+  font: 700 18px var(--font);
+  padding: 7px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  margin: 4px 0;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
+  background: #fff;
+  color: var(--ink)
+}
+
+.pwbox input:disabled {
+  opacity: .5
+}
+
+.pwchk {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 6px 0
+}
+
+.pwchk input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--red)
+}
+
+.pwmsg {
+  min-height: 22px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--red)
+}
+
+.pwmsg.ok {
+  color: #15803d
+}
+
+.pwbtns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px
+}
+
+.bigbtn.sm {
+  font-size: 18px;
+  padding: 5px 22px;
+  box-shadow: 0 4px 0 var(--ink)
+}
+
+.pwlink {
+  margin-top: 10px;
+  background: none;
+  border: 0;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: underline;
+  color: #6b4d8a
+}
+
+.pwbox.shake {
+  animation: shake .4s
+}

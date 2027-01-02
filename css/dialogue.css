@@ -1,0 +1,81 @@
+/* Dialogue */
+#dlg {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px max(14px, env(safe-area-inset-bottom))
+}
+
+#dlg .dbox {
+  position: relative;
+  width: min(720px, 100%);
+  padding: 26px 20px 14px;
+  cursor: pointer;
+  animation: rise .25s ease both
+}
+
+#dlg .who {
+  position: absolute;
+  left: 18px;
+  top: -18px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 2px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--ink)
+}
+
+#dlg .txt {
+  font-size: clamp(17px, 2.8vmin, 22px);
+  font-weight: 600;
+  line-height: 1.25;
+  min-height: 2.6em
+}
+
+#dlg .nxt {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  font-size: 18px;
+  animation: bob .8s infinite
+}
+
+#dlg .chs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px
+}
+
+#dlg .chs button {
+  font-size: clamp(16px, 2.5vmin, 20px);
+  font-weight: 800;
+  padding: 8px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--mint);
+  box-shadow: 0 4px 0 var(--ink)
+}
+
+#dlg .chs button.alt {
+  background: #ffe4a8
+}
+
+#dlg .chs button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--ink)
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(30px);
+    opacity: 0
+  }
+}
