@@ -21,12 +21,19 @@
 
 #title .langrow {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: center;
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 700
+}
+
+#title [data-sound].needs-play {
+  font: inherit;
+  padding: 0 8px;
+  background: var(--gold)
 }
 
 #title .badge {

@@ -3,6 +3,7 @@ const Lang = (function() {
   const STR = {
     "en": {
       "sound": "Sound",
+      "playMusic": "Play music",
       "musicUnavailable": "The background music couldn't load. Check your connection or the game's audio folder.",
       "m.code": "Build code",
       "m.task": "Mission & files",
@@ -29,7 +30,7 @@ const Lang = (function() {
       "t.nogl": "3D is unavailable. All five apps work in BinOS.",
       "hud.obj": "Objective",
       "hud.help": "WASD / arrow keys to move · E or Space to talk & use",
-      "hud.pips": "Clean",
+      "hud.pips": "Clean Meter",
       "act.talk": "Talk",
       "act.use": "Use PC",
       "obj.talk": "Talk to Bin",
@@ -226,6 +227,7 @@ const Lang = (function() {
     },
     "vi": {
       "sound": "Âm thanh",
+      "playMusic": "Bật nhạc",
       "musicUnavailable": "Không tải được nhạc nền. Hãy kiểm tra kết nối mạng hoặc thư mục audio của trò chơi.",
       "m.code": "Lập trình",
       "m.task": "Yêu cầu và tệp",

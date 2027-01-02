@@ -4,9 +4,9 @@ Open [index.html](index.html) to play. For a self-contained classroom edition, r
 
 [Printable player guide and answer key](Game-Manual.pdf) · [Editable manual](manual.html)
 
-Music starts on the title screen, or on the first click, tap or keypress if the browser blocks autoplay. The speaker button controls both music and effects. The classroom HTML embeds the full soundtrack.
+Music starts on the title screen. If the browser requires input, choose **Play music** or interact with the game to start playback. The speaker button controls both music and effects. Only an explicit mute shows 🔇.
 
-The soundtrack uses Git LFS. After cloning, run `git lfs pull` if `audio/background_music.mp3` is a small text file. The full MP3 is about 126 MB. The Pages workflow downloads it before publishing.
+Keep the `audio/` folder beside `index.html`. The full 126 MB soundtrack uses Git LFS. If the MP3 is missing, contains only a Git LFS pointer, or stalls for eight seconds, the game loops the opening 3 minutes and 13 seconds from `audio/opening.mp3`. This smaller file ships with source ZIPs. Run `git lfs pull` in a clone to restore the full track. The classroom build embeds the full MP3 when available and otherwise uses the opening.
 
 ## Classroom flow
 
@@ -34,5 +34,5 @@ The editable [index.html](index.html) uses classic scripts and relative paths so
 | `js/world.js` | 3D room, characters, tools and earned decorations |
 | `js/game.js` | Room controls, music, dialogue and ending |
 | `js/fireworks.js` | Canvas fireworks and reduced-motion support |
-| `audio/` | Background music in MP3 format, stored with Git LFS. |
+| `audio/` | Full soundtrack in Git LFS and a short backup in regular Git. |
 | `vendor/` | Local Three.js r128 and Baloo 2 variable font with license notices |

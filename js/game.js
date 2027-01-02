@@ -19,37 +19,69 @@
     const music = $('music');
     music.volume = .3;
 
-    // Try the title screen immediately. Some browsers require a tap, click or key first.
+    // A browser waiting for input has not changed the player's mute preference.
     function retryMusic(event) {
-      if (!event.target.closest('[data-sound]')) syncMusic();
+      if (event.target.closest('[data-sound]') || muted || !music.paused) return;
+      if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return;
+      syncMusic();
+    }
+
+    // A source ZIP may contain only a Git LFS pointer. The opening track is
+    // stored in regular Git and also covers stalled requests for the full MP3.
+    let stallTimer;
+    function useFallback() {
+      clearTimeout(stallTimer);
+      if (!music.dataset.fallback) {
+        if (!muted) toast(T('musicUnavailable'));
+        return;
+      }
+      music.src = music.dataset.fallback;
+      delete music.dataset.fallback;
+      syncMusic();
+    }
+
+    function watchForStall() {
+      clearTimeout(stallTimer);
+      if (music.dataset.fallback && !music.paused && !document.hidden) {
+        stallTimer = setTimeout(useFallback, 8000);
+      }
     }
 
     function syncMusic() {
       if (muted || document.hidden) {
+        clearTimeout(stallTimer);
         music.pause();
         return;
       }
+      if (music.error && music.dataset.fallback) return useFallback();
       if (!music.paused) return;
       if (music.error) music.load();
+      const fallback = music.dataset.fallback;
       music.play().catch(error => {
+        if (fallback !== music.dataset.fallback || muted || document.hidden || error.name === 'AbortError') return;
+        clearTimeout(stallTimer);
         if (error.name === 'NotAllowedError') {
           awaitingGesture = true;
           soundLabels();
-          document.addEventListener('click', retryMusic, true);
-          document.addEventListener('keydown', retryMusic, true);
-        } else if (error.name !== 'AbortError') {
-          console.warn('Background music could not start', error);
-          toast(T('musicUnavailable'));
+        } else if (!music.error) {
+          useFallback();
         }
       });
+      watchForStall();
     }
-    music.addEventListener('play', () => {
+    music.addEventListener('error', useFallback);
+    music.addEventListener('waiting', watchForStall);
+    music.addEventListener('playing', () => {
+      clearTimeout(stallTimer);
       awaitingGesture = false;
       soundLabels();
-      document.removeEventListener('click', retryMusic, true);
-      document.removeEventListener('keydown', retryMusic, true);
     });
+    // Keep listening for the next interaction after mobile audio interruptions.
+    for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
+      document.addEventListener(type, retryMusic, { capture: true, passive: true });
+    }
     document.addEventListener('visibilitychange', syncMusic);
+    window.addEventListener('pageshow', syncMusic);
     syncMusic();
 
     function ctx() {
@@ -125,8 +157,8 @@
         syncMusic();
       },
       toggle() {
-        // If autoplay was blocked, the first speaker press should enable sound.
-        muted = !awaitingGesture && !muted;
+        // A paused or blocked track needs a play action on the first press.
+        muted = !muted && !awaitingGesture && !music.paused;
         syncMusic();
       }
     };
@@ -184,11 +216,13 @@
   }
 
   function soundLabels() {
-    const enabled = !muted && !awaitingGesture;
     document.querySelectorAll('[data-sound]').forEach(button => {
-      button.textContent = enabled ? '🔊' : '🔇';
-      button.setAttribute('aria-label', T('sound'));
-      button.setAttribute('aria-pressed', String(enabled));
+      const showPlay = !muted && awaitingGesture && button.closest('#title') !== null;
+      button.classList.toggle('needs-play', showPlay);
+      button.textContent = showPlay ? '▶ ' + T('playMusic') : muted ? '🔇' : '🔊';
+      button.setAttribute('aria-label', T(showPlay ? 'playMusic' : 'sound'));
+      if (showPlay) button.removeAttribute('aria-pressed');
+      else button.setAttribute('aria-pressed', String(!muted));
     });
   }
   document.addEventListener('click', event => {

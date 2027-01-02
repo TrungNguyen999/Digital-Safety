@@ -34,9 +34,14 @@ def build():
     html = read("index.html")
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', style, html)
     html = re.sub(r'<script src="([^"]+)"></script>', script, html)
-    # Use the same soundtrack as the web version, even when the HTML is moved.
-    html = re.sub(r'(<audio id="music" src=")([^"]+)"',
-                  lambda m: m[1] + embed(m[2], "audio/mpeg") + '"', html)
+    # Source ZIPs can contain an LFS pointer. Embed one playable track either way.
+    def soundtrack(match):
+        full, opening = match.groups()
+        path = ROOT / full
+        source = full if path.is_file() and path.stat().st_size > 1024 else opening
+        return '<audio id="music" src="' + embed(source, "audio/mpeg") + '"'
+
+    html = re.sub(r'<audio id="music" src="([^"]+)" data-fallback="([^"]+)"', soundtrack, html)
     # Include the license texts in the single-file distribution, too.
     licenses = "\n".join(read(path) for path in [
         "LICENSE", "vendor/THREE-LICENSE.txt", "vendor/BALOO-LICENSE.txt"
